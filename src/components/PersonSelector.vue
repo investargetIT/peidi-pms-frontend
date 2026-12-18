@@ -236,9 +236,10 @@
 
 <script setup>
 import { ref, computed, watch } from "vue";
+import { ElMessage, ElMessageBox } from "element-plus";
 import * as dd from "dingtalk-jsapi";
 import { initDingH5RemoteDebug } from "dingtalk-h5-remote-debug";
-import { ddAuthFun } from "@/utils/ddAuth";
+import { ddAuthFun, isInDingTalk } from "@/utils/ddAuth";
 
 const props = defineProps({
   label: {
@@ -296,10 +297,15 @@ const DINGTALK_CORP_ID = "dingfc722e531a4125b735c2f4657eb6378f";
 // 全局标记，确保钉钉授权只执行一次
 if (!window.__DD_AUTH_INITIALIZED__) {
   window.__DD_AUTH_INITIALIZED__ = true;
-  setTimeout(() => {
-    initDingH5RemoteDebug();
-  }, 100);
-  ddAuthFun();
+  // 只在钉钉环境中执行初始化
+  if (isInDingTalk()) {
+    setTimeout(() => {
+      initDingH5RemoteDebug();
+    }, 100);
+    ddAuthFun();
+  } else {
+    console.log('不在钉钉环境中，跳过钉钉初始化');
+  }
 }
 
 const emit = defineEmits(["update:modelValue", "autoSave"]);
@@ -333,6 +339,17 @@ const extractEmplId = users => {
 const choosePerson = () => {
   if (props.readonly) return;
 
+  // 检测是否在钉钉环境中
+  if (!isInDingTalk() || !dd.biz || !dd.biz.contact || !dd.biz.contact.choose) {
+    ElMessage.warning({
+      message: '请在钉钉环境中使用人员选择功能',
+      duration: 3000,
+      showClose: true
+    });
+    console.warn('不在钉钉环境中，无法使用人员选择功能');
+    return;
+  }
+
   dd.biz.contact.choose({
     multiple: true,
     users: extractEmplId(normalizedPersons.value),
@@ -360,7 +377,9 @@ const choosePerson = () => {
       }
     },
     onFail: function (err) {
-      console.error("选择人员失败:", err);
+      console.log("人员选择结束（可能是取消或失败）:", err);
+      // 不显示错误提示，因为大多数情况下是用户主动取消操作
+      // 如果是真正的网络错误等严重问题，用户可以再次尝试
     }
   });
 };
@@ -368,29 +387,43 @@ const choosePerson = () => {
 const removePerson = tag => {
   if (props.readonly) return;
 
-  let newPersons;
+  ElMessageBox.confirm(
+    `确定要删除负责人 \"${tag.name}\" 吗？`,
+    "提示",
+    {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      type: "warning"
+    }
+  )
+    .then(() => {
+      let newPersons;
 
-  if (props.dataFormat === "system") {
-    // 系统格式：根据 dingId 匹配删除
-    newPersons = selectedPersons.value.filter(
-      item => item.dingId !== tag.emplId
-    );
-  } else {
-    // 钉钉格式：根据 emplId 匹配删除
-    newPersons = selectedPersons.value.filter(
-      item => item.emplId !== tag.emplId
-    );
-  }
+      if (props.dataFormat === "system") {
+        // 系统格式：根据 dingId 匹配删除
+        newPersons = selectedPersons.value.filter(
+          item => item.dingId !== tag.emplId
+        );
+      } else {
+        // 钉钉格式：根据 emplId 匹配删除
+        newPersons = selectedPersons.value.filter(
+          item => item.emplId !== tag.emplId
+        );
+      }
 
-  emit("update:modelValue", newPersons);
+      emit("update:modelValue", newPersons);
 
-  // 如果开启自动保存，触发保存事件
-  if (props.autoSave) {
-    emit("autoSave", {
-      ...props.saveParams,
-      assignees: newPersons
+      // 如果开启自动保存，触发保存事件
+      if (props.autoSave) {
+        emit("autoSave", {
+          ...props.saveParams,
+          assignees: newPersons
+        });
+      }
+    })
+    .catch(() => {
+      // 用户取消删除，不执行任何操作
     });
-  }
 };
 </script>
 

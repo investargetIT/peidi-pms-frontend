@@ -4,40 +4,49 @@
       :data="tableData"
       style="width: 100%"
       :row-class-name="getRowClassName"
+      size="small"
     >
-      <el-table-column prop="productName" label="产品信息">
+      <el-table-column prop="productName" label="产品信息" min-width="200">
         <template #default="scope">
           <div>
-            <div class="text-base font-medium text-gray-900">
+            <div
+              class="text-sm font-medium text-gray-900 product-name"
+              :title="scope.row.productName"
+            >
               {{ scope.row.productName }}
             </div>
-            <div class="text-xs text-gray-500">{{ scope.row.brandName }}</div>
+            <div
+              class="text-xs text-gray-500 truncate"
+              :title="scope.row.brandName"
+            >
+              {{ scope.row.brandName }}
+            </div>
           </div>
         </template>
       </el-table-column>
-      <el-table-column prop="pmDingUser" label="PM负责人">
+      <el-table-column prop="pmDingUser" label="PM负责人" min-width="100">
         <template #default="scope">
           <div
             v-for="item in scope.row.pmDingUser"
             :key="item.dingId"
-            class="text-sm text-gray-900 mb-1"
+            class="text-xs text-gray-700 mb-0.5"
           >
             {{ item.userName }}
           </div>
         </template>
       </el-table-column>
-      <el-table-column prop="npdDingUser" label="NPD负责人">
+      <el-table-column prop="npdDingUser" label="NPD负责人" min-width="100">
         <template #default="scope">
           <div
             v-for="item in scope.row.npdDingUser"
             :key="item.dingId"
-            class="text-sm text-gray-900 mb-1"
+            class="text-xs text-gray-700 mb-0.5"
           >
             {{ item.userName }}
           </div>
         </template>
       </el-table-column>
-      <el-table-column prop="statusName" label="状态">
+      <el-table-column prop="statusName" label="状态" width="100">
         <template #default="scope">
           <div
             :class="getStatusColor(scope.row.statusName)"
@@ -47,7 +56,7 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column prop="priorityName" label="优先级">
+      <el-table-column prop="priorityName" label="优先级" width="90">
         <template #default="scope">
           <div
             :class="getPriorityColor(scope.row.priorityName)"
@@ -56,15 +65,15 @@
             <div class="flex items-center">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
+                width="12"
+                height="12"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
                 stroke-width="2"
                 stroke-linecap="round"
                 stroke-linejoin="round"
-                class="w-3 h-3 mr-1"
+                class="w-3 h-3 mr-0.5"
                 v-if="scope.row.priorityName === '高'"
               >
                 <path
@@ -75,15 +84,15 @@
               </svg>
               <svg
                 xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
+                width="12"
+                height="12"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
                 stroke-width="2"
                 stroke-linecap="round"
                 stroke-linejoin="round"
-                class="w-3 h-3 mr-1"
+                class="w-3 h-3 mr-0.5"
                 v-else-if="scope.row.priorityName === '中'"
               >
                 <path
@@ -93,15 +102,15 @@
               </svg>
               <svg
                 xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
+                width="12"
+                height="12"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
                 stroke-width="2"
                 stroke-linecap="round"
                 stroke-linejoin="round"
-                class="w-3 h-3 mr-1"
+                class="w-3 h-3 mr-0.5"
                 v-else-if="scope.row.priorityName === '低'"
               >
                 <path
@@ -114,38 +123,68 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column prop="progress" label="进度">
+      <el-table-column prop="progress" label="进度" width="80">
         <template #default="scope">
-          <!-- <el-progress :percentage="scope.row.progress" /> -->
-          <span>{{ `${scope.row.progress}%` }}</span>
+          <span class="text-xs text-gray-700">{{
+            `${Math.round(scope.row.progress)}%`
+          }}</span>
         </template>
       </el-table-column>
-      <el-table-column
-        prop="expectedListingDate"
-        label="预计上市"
-      ></el-table-column>
-      <el-table-column label="操作">
+      <el-table-column prop="expectedListingDate" label="预计上市" width="110">
         <template #default="scope">
-          <button
-            @click="handleShowDetails(scope.row)"
-            class="inline-flex items-center justify-center text-gray-600 hover:text-blue-600 transition-colors p-1 bg-transparent border-none outline-none"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              class="w-4 h-4"
+          <span class="text-xs text-gray-700">{{
+            scope.row.expectedListingDate || "-"
+          }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="操作" width="140" align="center">
+        <template #default="scope">
+          <el-tooltip content="编辑预计上市日期" placement="top">
+            <button
+              @click="handleEditListingDate(scope.row)"
+              class="inline-flex items-center justify-center text-gray-500 hover:text-blue-600 transition-colors p-1.5 bg-transparent border-none outline-none rounded hover:bg-blue-50"
             >
-              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
-            </svg>
-          </button>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="w-4 h-4"
+              >
+                <path
+                  d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"
+                ></path>
+                <path d="m15 5 4 4"></path>
+              </svg>
+            </button>
+          </el-tooltip>
+          <el-tooltip content="查看详情" placement="top">
+            <button
+              @click="handleShowDetails(scope.row)"
+              class="inline-flex items-center justify-center text-gray-500 hover:text-blue-600 transition-colors p-1.5 bg-transparent border-none outline-none rounded hover:bg-blue-50"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="w-4 h-4"
+              >
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </el-tooltip>
         </template>
       </el-table-column>
     </el-table>
@@ -157,14 +196,46 @@
       :total="pagination.total"
       style="width: 100%; margin-top: 20px; text-align: center"
     ></el-pagination> -->
+
+    <!-- 编辑预计上市日期弹窗 -->
+    <el-dialog
+      v-model="listingDateDialogVisible"
+      title="编辑预计上市日期"
+      width="400px"
+      :close-on-click-modal="false"
+    >
+      <el-form label-position="top">
+        <el-form-item label="产品名称">
+          <div class="text-sm text-gray-600">
+            {{ editingProject?.productName }}
+          </div>
+        </el-form-item>
+        <el-form-item label="预计上市日期">
+          <el-date-picker
+            v-model="tempListingDate"
+            type="date"
+            placeholder="选择日期"
+            format="YYYY-MM-DD"
+            value-format="YYYY-MM-DD"
+            style="width: 100%"
+          />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="listingDateDialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="handleSaveListingDate"
+          >确定</el-button
+        >
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, watch, computed, readonly } from "vue";
+import { ref, watch, computed, readonly, onMounted } from "vue";
 import { Badge } from "lucide-vue-next";
-import { getProjectProgressList } from "@/api/progress";
-import { ElMessage } from "element-plus";
+import { getProjectProgressList, updateProjectInfo } from "@/api/progress";
+import { ElMessage, ElMessageBox } from "element-plus";
 import { getProductList, deleteProduct } from "@/api/pmApi.ts";
 import UpdateDialog from "./UpdateDialog.vue";
 import { reverseMapping, mapping } from "./utils";
@@ -179,6 +250,9 @@ const pagination = ref({
 const dialogVisible = ref(false);
 const recordDialogVisible = ref(false);
 const selectedDetails = ref({});
+const listingDateDialogVisible = ref(false);
+const editingProject = ref(null);
+const tempListingDate = ref("");
 // 在 computed 部分添加状态转换函数
 const getStatusTags = computed(() => {
   return (statusName: string) => {
@@ -215,7 +289,11 @@ const props = defineProps({
   }
 });
 
-const emit = defineEmits(["selectProject", "updateTableData"]);
+const emit = defineEmits([
+  "selectProject",
+  "updateTableData",
+  "refreshAllData"
+]);
 
 interface IQueryParams {
   pageNo: number;
@@ -223,17 +301,7 @@ interface IQueryParams {
   searchStr?: string;
 }
 
-const debouncedFetch = debounce(() => {
-  fetchProductList();
-}, 500);
-
-watch(
-  () => props.searchInfo,
-  newVal => {
-    debouncedFetch();
-  },
-  { immediate: true, deep: true }
-);
+// 移除自动监听，改为手动触发搜索
 
 const getStatusColor = (status: string) => {
   switch (status) {
@@ -306,39 +374,55 @@ function extractEmplId(arr) {
 }
 
 const fetchProductList = () => {
-  const searchStr: any = [];
-  const commonInfo = {} as any;
-  const searchArr = [] as any;
+  const searchArr = [];
   console.log("props.searchInfo:", props.searchInfo);
+
+  if (!props.searchInfo) {
+    const commonInfo = { searchStr: JSON.stringify([]) };
+    return getProjectProgressList(commonInfo).then(res => {
+      tableData.value = (res?.data || []).sort((a, b) => b.id - a.id);
+      emit("updateTableData", tableData.value);
+    });
+  }
+
   Object.keys(props.searchInfo)?.forEach(key => {
-    const searchParams = {} as any;
-    const validKey = ["pmUserName", "npdUserName"];
-    const isValidStringKey =
-      props.searchInfo[key] && !Array.isArray(props.searchInfo[key]);
-    const isValidArrKey =
-      Array.isArray(props.searchInfo[key]) && props.searchInfo[key].length > 0;
-    if (isValidStringKey || isValidArrKey) {
-      searchParams.searchName = key;
+    const value = props.searchInfo[key];
+
+    // 检查值是否有效
+    let isValid = false;
+    if (Array.isArray(value)) {
+      isValid = value.length > 0;
+    } else if (typeof value === "string") {
+      isValid = value.trim() !== "";
+    } else if (value !== null && value !== undefined) {
+      isValid = true;
+    }
+
+    if (isValid) {
+      const searchParams = {};
       const keyMap = {
         pmUserName: "pm",
-        npdUserName: "npd"
+        npdUserName: "npd",
+        brandName: "brandName"
       };
       searchParams.searchName = keyMap[key] || key;
       searchParams.searchType = "like";
+
+      const validKey = ["pmUserName", "npdUserName"];
       if (validKey.includes(key)) {
-        searchParams.searchValue = extractEmplId(props.searchInfo[key]).join(
-          "&#&"
-        );
+        searchParams.searchValue = extractEmplId(value).join("&#&");
       } else {
-        searchParams.searchValue = props.searchInfo[key];
+        searchParams.searchValue = value;
       }
       searchArr.push(searchParams);
     }
   });
+
   console.log("searchArr:", searchArr);
-  commonInfo.searchStr = JSON.stringify(searchArr);
-  getProjectProgressList(commonInfo).then(res => {
-    tableData.value = res?.data || [];
+  const commonInfo = { searchStr: JSON.stringify(searchArr) };
+  return getProjectProgressList(commonInfo).then(res => {
+    // 产品进度列表顺序按照id从大到小排序
+    tableData.value = (res?.data || []).sort((a, b) => b.id - a.id);
     // pagination.value.total = res.data.total;
 
     // 将数据传递给父组件
@@ -362,6 +446,31 @@ const handleShowDetails = row => {
   emit("selectProject", row);
 };
 
+const handleEditListingDate = row => {
+  editingProject.value = { ...row };
+  tempListingDate.value = row.expectedListingDate || "";
+  listingDateDialogVisible.value = true;
+};
+
+const handleSaveListingDate = async () => {
+  if (!tempListingDate.value) {
+    ElMessage.warning("请选择预计上市日期");
+    return;
+  }
+  try {
+    await updateProjectInfo({
+      id: editingProject.value.id,
+      expectedListingDate: tempListingDate.value
+    });
+    ElMessage.success("修改成功");
+    listingDateDialogVisible.value = false;
+    await fetchProductList();
+    emit("refreshAllData");
+  } catch (error) {
+    ElMessage.error("修改失败，请稍后重试");
+  }
+};
+
 // 获取行的类名，用于高亮选中行
 const getRowClassName = ({ row, rowIndex }) => {
   if (props.selectedProject && props.selectedProject.id === row.id) {
@@ -369,6 +478,11 @@ const getRowClassName = ({ row, rowIndex }) => {
   }
   return "";
 };
+
+onMounted(() => {
+  // 组件挂载时获取初始数据
+  fetchProductList();
+});
 
 defineExpose({
   fetchProductList,
@@ -430,8 +544,8 @@ defineExpose({
 }
 
 .table-container {
-  width: 100%;
-  overflow: hidden;
+  box-sizing: border-box;
+  overflow-x: auto;
 }
 
 /* 表格表头样式 */
@@ -440,9 +554,10 @@ defineExpose({
 }
 
 :deep(.el-table th.el-table__cell) {
-  padding: 16px;
+  padding: 10px 12px;
+  font-size: 13px;
   font-weight: 500;
-  color: #111827;
+  color: #374151;
   text-align: left;
   background-color: #f9fafb !important;
   border-bottom: 1px solid #e5e7eb;
@@ -450,12 +565,12 @@ defineExpose({
 
 :deep(.el-table th .cell) {
   font-weight: 500;
-  color: #111827;
+  color: #374151;
 }
 
 /* 表格行样式优化 */
 :deep(.el-table td.el-table__cell) {
-  padding: 16px;
+  padding: 10px 12px;
   border-bottom: 1px solid #f3f4f6;
 }
 
@@ -473,6 +588,18 @@ defineExpose({
   flex-shrink: 0;
   align-items: center;
   white-space: nowrap;
+}
+
+/* 产品名称最多显示2行，超过显示省略号 */
+.product-name {
+  display: -webkit-box;
+  max-height: 2.8em;
+  overflow: hidden;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  word-break: break-word;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
 :deep(.el-table tbody tr:hover > td) {
@@ -493,18 +620,18 @@ defineExpose({
 :deep(.el-table) {
   width: 100%;
   overflow: hidden;
-  table-layout: fixed;
   border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 5%);
 }
 
-/* 禁用横向滚动 */
+/* 允许横向滚动 */
 :deep(.el-table__body-wrapper) {
-  overflow-x: hidden !important;
+  overflow-x: auto !important;
 }
 
 :deep(.el-table__header-wrapper) {
-  overflow-x: hidden !important;
+  overflow-x: auto !important;
 }
 
 :deep(.el-table__inner-wrapper::before) {
@@ -528,13 +655,13 @@ defineExpose({
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
-  padding: 0 8px;
+  padding: 2px 8px;
   font-size: 11px;
-  font-weight: 400;
+  font-weight: 500;
   white-space: nowrap;
   cursor: default;
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: 10px;
   transition: all 0.2s;
 }
 
@@ -543,8 +670,8 @@ defineExpose({
   flex-shrink: 0;
   padding: 2px 8px;
   font-size: 11px;
-  font-weight: 400;
-  line-height: 1.4;
+  font-weight: 500;
+  line-height: 1.3;
   text-align: center;
   white-space: nowrap;
   border-radius: 12px;
